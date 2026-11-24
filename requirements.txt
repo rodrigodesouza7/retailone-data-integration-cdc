@@ -1,0 +1,18 @@
+# Database connectivity
+psycopg[binary]==3.3.9
+
+# Event streaming
+confluent-kafka==2.16.2
+
+# Data transformation
+dbt-core==1.12.7
+dbt-postgres==1.11.0
+
+# Synthetic data generation
+Faker==40.63.0
+
+# Automated testing
+pytest==9.2.0
+
+# Environment configuration
+python-dotenv==1.2.4

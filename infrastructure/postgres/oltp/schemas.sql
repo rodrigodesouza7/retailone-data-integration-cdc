@@ -1,0 +1,1 @@
+CREATE SCHEMA retail AUTHORIZATION oltp_owner;

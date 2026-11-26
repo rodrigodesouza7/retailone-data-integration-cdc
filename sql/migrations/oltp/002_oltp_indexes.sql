@@ -1,0 +1,12 @@
+CREATE UNIQUE INDEX uq_inventory_sale_item ON retail.inventory_movements (sale_item_id) WHERE type = 'SALE';
+CREATE INDEX ix_sales_store ON retail.sales (store_id);
+CREATE INDEX ix_sales_customer ON retail.sales (customer_id);
+CREATE INDEX ix_sale_items_sale ON retail.sale_items (sale_id);
+CREATE INDEX ix_sale_items_product ON retail.sale_items (product_id);
+CREATE INDEX ix_payments_sale ON retail.payments (sale_id);
+CREATE INDEX ix_returns_sale ON retail.returns (sale_id);
+CREATE INDEX ix_return_items_sale_item ON retail.return_items (sale_item_id);
+CREATE INDEX ix_refunds_payment ON retail.refunds (payment_id);
+CREATE INDEX ix_inventory_store_product ON retail.inventory_movements (store_id, product_id);
+CREATE INDEX ix_inventory_product ON retail.inventory_movements (product_id);
+CREATE INDEX ix_inventory_return_item ON retail.inventory_movements (return_item_id);

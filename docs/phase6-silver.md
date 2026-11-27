@@ -1,0 +1,9 @@
+# Silver — local bounded materialization
+
+Candidate implementation on 0290a25. Migration 002 creates ten typed current-state tables with original business constraints, lineage (including deleted keys), and run audit. The build uses a repeatable-read Bronze snapshot and an independent read-only OLTP snapshot. Run with source writes quiescent and Bronze caught up. Full field equality is required before promotion; readback and lineage equality are checked before commit. A failed build rolls back Silver changes. No Kafka offsets or Bronze rows are modified.
+
+The local design rebuilds the complete retained Bronze history in memory, then replaces only Silver current-state rows in one transaction. Replay independently reconstructs state in memory and compares persisted Silver, logging bounds, generation, version and run ID. This is not incremental or scalable production processing. Existing downstream dependencies must be considered before future rebuilds.
+
+Semantic identity is scoped to the approved source/stream and topic: snapshot key and LSN, or transaction ID, total order and LSN. Conflicting normalized content fails closed. Older comparable positions do not overwrite newer state. This ordering is provisional for the observed connector and single-partition topology; broader transaction ordering and republication need live homologation. Tombstones do not delete rows. Unknown schema fields, unavailable TOAST, incompatible types and missing baseline fail closed. SCD2 and status history are not yet implemented. No cross-generation merge, continuous processing or exactly-once guarantee.
+
+Run `python scripts/build_silver.py` then `python scripts/build_silver.py --replay`. Integration test rebuilds twice and checks replay. Historical archive offline normalization is not a live integration test. Do not commit before local acceptance.

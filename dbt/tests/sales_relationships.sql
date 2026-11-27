@@ -1,0 +1,1 @@
+select i.sale_item_id from {{ ref('fct_sale_items') }} i left join {{ ref('fct_sales') }} s using(sale_id) left join {{ ref('dim_products') }} p using(product_id) where s.sale_id is null or p.product_id is null

@@ -1,0 +1,15 @@
+sources:
+- name: silver
+  schema: silver
+  tables:
+  - name: stores
+  - name: products
+  - name: customers
+  - name: sales
+  - name: sale_items
+  - name: payments
+  - name: returns
+  - name: return_items
+  - name: refunds
+  - name: inventory_movements
+version: 2

@@ -1,0 +1,62 @@
+models:
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: store_id
+  name: dim_stores
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: product_id
+  name: dim_products
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: customer_id
+  name: dim_customers
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: date_key
+  name: dim_date
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: sale_id
+  name: fct_sales
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: sale_item_id
+  name: fct_sale_items
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: payment_id
+  name: fct_payments
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: refund_id
+  name: fct_refunds
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: return_item_id
+  name: fct_return_items
+- columns:
+  - data_tests:
+    - unique
+    - not_null
+    name: movement_id
+  name: fct_inventory_movements
+version: 2

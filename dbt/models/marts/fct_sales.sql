@@ -1,0 +1,1 @@
+select s.*, (s.created_at at time zone 'UTC')::date sale_date, coalesce(i.gross_revenue,0) gross_revenue,coalesce(i.net_revenue,0) net_revenue from {{ ref('stg_sales') }} s left join (select sale_id,sum(gross_revenue) gross_revenue,sum(net_revenue) net_revenue from {{ ref('fct_sale_items') }} group by sale_id) i using(sale_id)

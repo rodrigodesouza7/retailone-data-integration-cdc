@@ -27,7 +27,9 @@ def main():
         for table,cols in COLUMNS.items():
             topic=PREFIX+'.retail.'+table
             records=db.execute('SELECT kafka_offset,key_bytes,value_bytes FROM bronze.events WHERE stream_epoch=%s AND topic=%s AND partition_id=0 AND kafka_offset<%s ORDER BY kafka_offset',(stream,topic,bounds[topic])).fetchall()
-            require([r[0] for r in records]==list(range(bounds[topic])),'Incomplete Bronze history')
+            require(all(0 <= r[0] < bounds[topic] for r in records),'Invalid Bronze offset')
+            # Kafka offsets may contain legitimate gaps; OLTP reconciliation is independent.
+            require(all(a[0] < b[0] for a,b in zip(records,records[1:])),'Unordered Bronze history')
             state,versions=reduce_events(topic,records); states[table]=state
             names=sql.SQL(',').join(sql.Identifier(c[0]) for c in cols)
             actual=oltp.execute(sql.SQL('SELECT {} FROM {}').format(names,sql.Identifier('retail',table))).fetchall()

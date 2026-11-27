@@ -1,0 +1,12 @@
+retailone:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('RETAIL_DBT_HOST') }}"
+      port: "{{ env_var('RETAIL_DBT_PORT') | int }}"
+      dbname: "{{ env_var('RETAIL_DBT_DB') }}"
+      user: "{{ env_var('RETAIL_DBT_USER') }}"
+      password: "{{ env_var('DBT_ENV_SECRET_RETAIL_PASSWORD') }}"
+      schema: gold
+      threads: 1

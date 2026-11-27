@@ -1,0 +1,7 @@
+# Phase 8 — local consolidation candidate
+
+Baseline ed50889171e8b61310d68b8d50fab2c750416a19. Existing migrations remain unchanged. The offset ordering check now accepts legitimate gaps and rejects repeated/backward delivery within a batch. Silver no longer equates numeric continuity with completeness; independent OLTP reconciliation remains mandatory. Trailing gaps without a delivered record still fail closed; retained-history completeness and real crash between database and Kafka commits are not independently proven. The historical phase 5 gap test was incorrect and is superseded.
+
+The dbt profile template is tracked and contains only environment references. CI runs unit checks; integration is local. The final validation script reports stage elapsed times and stops on failure. The audit checks active Bronze counts, errors, checkpoints, Silver row counts, Gold read access and selected write restrictions, then reconciles aggregate metrics. It is not a complete security audit or a monitoring service.
+
+Run with commercial writes paused. No database reset or migration edits. Existing CDC integration restarts Connect and exercises a synthetic customer. Preserve backups. Record actual local results before tagging. Fresh-environment portability, multi-day demo, SCD2, schema evolution, actual crash injection, atomic Gold publication and continuous monitoring remain open. Do not claim production readiness. A v1.0.0 portfolio release is conditional on local acceptance and explicit review of these limitations.

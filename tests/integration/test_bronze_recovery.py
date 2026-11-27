@@ -99,7 +99,7 @@ def state(db, stream):
     return count, None if row is None else row[0]
 
 
-def test_offset_gap_rolls_back_batch():
+def test_duplicate_offset_rolls_back_batch():
     stream = uuid4()
 
     with connect("analytics", "ingest") as db:
@@ -107,7 +107,7 @@ def test_offset_gap_rolls_back_batch():
             with pytest.raises(RuntimeError):
                 persist(
                     db, stream, TOPIC, 0,
-                    [sample(db, 0), sample(db, 2)],
+                    [sample(db, 0), sample(db, 0)],
                 )
 
             assert state(db, stream) == (0, None)
@@ -168,5 +168,16 @@ def test_transport_replay_is_idempotent():
             ) == (1, False)
 
             assert state(db, stream) == (1, 1)
+        finally:
+            db.rollback()
+
+
+def test_legitimate_offset_gap():
+    stream = uuid4()
+    with connect("analytics", "ingest") as db:
+        try:
+            assert persist(db, stream, TOPIC, 0,
+                           [sample(db, 0), sample(db, 2)]) == (3, False)
+            assert state(db, stream) == (2, 3)
         finally:
             db.rollback()

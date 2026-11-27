@@ -10,7 +10,7 @@ def persist(conn, stream, topic, start, messages):
         if current != start:
             raise RuntimeError('Concurrent checkpoint change')
         for msg in messages:
-            if msg.topic()!=topic or msg.partition()!=0 or msg.offset()!=next_offset:
+            if msg.topic()!=topic or msg.partition()!=0 or msg.offset()<next_offset:
                 raise RuntimeError('Unexpected delivery order')
             key,value,headers,stamp,kind,digest,schema,status,error = record(msg)
             identity=(stream,topic,0,msg.offset())

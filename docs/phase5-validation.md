@@ -44,8 +44,8 @@ After full regression:
 
 ## Recovery and reliability
 
-- Strict offset continuity: PASSED
-- Offset-gap rollback: PASSED
+- Historical test required consecutive offsets; superseded by phase 8.
+- Historical gap rejection test passed but contradicted the CDC contract.
 - Checkpoint resume: PASSED
 - Stale checkpoint rejection: PASSED
 - Storage-level idempotent replay: PASSED

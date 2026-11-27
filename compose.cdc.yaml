@@ -71,14 +71,14 @@ services:
 
     environment:
       BOOTSTRAP_SERVERS: kafka:29092
-      GROUP_ID: retailone-connect
+      GROUP_ID: retailone-connect-v2
       CONNECT_CONFIG_PROVIDERS: env
       CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
       OLTP_CDC_PASSWORD: ${OLTP_CDC_PASSWORD:?CDC password required}
 
-      CONFIG_STORAGE_TOPIC: retailone.connect.configs
-      OFFSET_STORAGE_TOPIC: retailone.connect.offsets
-      STATUS_STORAGE_TOPIC: retailone.connect.status
+      CONFIG_STORAGE_TOPIC: retailone.v2.connect.configs
+      OFFSET_STORAGE_TOPIC: retailone.v2.connect.offsets
+      STATUS_STORAGE_TOPIC: retailone.v2.connect.status
 
       CONFIG_STORAGE_REPLICATION_FACTOR: 1
       OFFSET_STORAGE_REPLICATION_FACTOR: 1

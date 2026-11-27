@@ -8,7 +8,7 @@ import time
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from retail_data.common.database import connect
 
-EXPECTED={'oltp':'7712214592623702053','analytics':'7712215821642682406'}
+EXPECTED={'oltp':'7712956258266644518','analytics':'7712956258277900326'}
 
 def verify(conn,target):
     if str(conn.execute('SELECT system_identifier FROM pg_control_system()').fetchone()[0])!=EXPECTED[target]:

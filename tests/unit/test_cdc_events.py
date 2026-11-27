@@ -13,4 +13,4 @@ def test_invalid_topic():
     with pytest.raises(ValueError): validate('wrong',b'{}',None)
 
 def test_invalid_key():
-    with pytest.raises(ValueError): validate('retailone.retail.customers',b'{}',None)
+    with pytest.raises(ValueError): validate('retailone_v2.retail.customers',b'{}',None)

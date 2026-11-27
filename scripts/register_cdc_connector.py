@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = 'retailone-postgres'
+NAME = 'retailone-postgres-v2'
 URL = 'http://127.0.0.1:8083'
 
 def request(method, path, data=None):
@@ -50,7 +50,7 @@ def wait_api(timeout=120):
 
 def main():
     wait_api()
-    config = json.loads((ROOT/'infrastructure/debezium/retailone-postgres.json').read_text())['config']
+    config = json.loads((ROOT/'infrastructure/debezium/retailone-postgres-v2.json').read_text())['config']
     if config['database.password'] != '${env:OLTP_CDC_PASSWORD}':
         raise RuntimeError('Expected credential reference')
     config['name'] = NAME

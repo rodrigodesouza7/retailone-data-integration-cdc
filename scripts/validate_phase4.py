@@ -13,7 +13,7 @@ from register_cdc_connector import wait_running
 import psycopg
 
 COMPOSE=['docker','compose','-f','compose.yaml','-f','compose.cdc.yaml']
-TOPIC='retailone.retail.customers'
+TOPIC='retailone_v2.retail.customers'
 
 def check(condition, message):
     if not condition:
@@ -26,7 +26,7 @@ def connect(role):
 def audit(c):
     with connect('readonly') as db:
         for table, pk in KEYS.items():
-            topic='retailone.retail.'+table
+            topic='retailone_v2.retail.'+table
             low, high=bounds(c,topic)
             check(low==0,'Retention gap: '+topic)
             state={}

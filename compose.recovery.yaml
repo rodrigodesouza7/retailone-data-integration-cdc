@@ -1,0 +1,7 @@
+services:
+  kafka-connect:
+    environment:
+      GROUP_ID: retailone-connect-v2
+      CONFIG_STORAGE_TOPIC: retailone.v2.connect.configs
+      OFFSET_STORAGE_TOPIC: retailone.v2.connect.offsets
+      STATUS_STORAGE_TOPIC: retailone.v2.connect.status

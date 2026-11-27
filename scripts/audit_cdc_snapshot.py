@@ -160,7 +160,7 @@ def main():
 
     for table, expected in EXPECTED_COUNTS.items():
 
-        topic = f"retailone.retail.{table}"
+        topic = f"retailone_v2.retail.{table}"
 
         if topic not in topics:
 

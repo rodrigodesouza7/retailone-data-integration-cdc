@@ -16,8 +16,8 @@ def decode_decimal(value, scale):
     return Decimal(int.from_bytes(b64decode(value, validate=True), 'big', signed=True)).scaleb(-int(scale))
 
 def validate(topic, key, value):
-    table = topic.removeprefix('retailone.retail.')
-    if table not in KEYS or topic != 'retailone.retail.'+table:
+    table = topic.removeprefix('retailone_v2.retail.')
+    if table not in KEYS or topic != 'retailone_v2.retail.'+table:
         raise ValueError('Unexpected topic')
     pk = KEYS[table]
     ks, k = envelope(key)

@@ -48,20 +48,20 @@ PostgreSQL garante atomicidade operacional; Debezium captura mudanças confirmad
 
 ## 5. Source and Topic Catalogue
 
-Database `retail_oltp`, schema `retail`, publication `retail_cdc`. Proposta de slot `retailone_cdc`, plugin `pgoutput`, grupo consumidor `retailone-bronze-v1`. Configurar `wal_level=logical`, capacidade de slots/senders e privilégios mínimos. Criar publication por administrador; desabilitar autocriação pelo conector conforme versão homologada.
+Database `retail_oltp`, schema `retail`, publication `retail_cdc`. Proposta de slot `retailone_cdc_v2`, plugin `pgoutput`, grupo consumidor `retailone-bronze-v1`. Configurar `wal_level=logical`, capacidade de slots/senders e privilégios mínimos. Criar publication por administrador; desabilitar autocriação pelo conector conforme versão homologada.
 
 | Table | Record key | Proposed topic |
 | --- | --- | --- |
-| stores | store_id | retailone.retail.stores |
-| products | product_id | retailone.retail.products |
-| customers | customer_id | retailone.retail.customers |
-| sales | sale_id | retailone.retail.sales |
-| sale_items | sale_item_id | retailone.retail.sale_items |
-| payments | payment_id | retailone.retail.payments |
-| returns | return_id | retailone.retail.returns |
-| return_items | return_item_id | retailone.retail.return_items |
-| refunds | refund_id | retailone.retail.refunds |
-| inventory_movements | movement_id | retailone.retail.inventory_movements |
+| stores | store_id | retailone_v2.retail.stores |
+| products | product_id | retailone_v2.retail.products |
+| customers | customer_id | retailone_v2.retail.customers |
+| sales | sale_id | retailone_v2.retail.sales |
+| sale_items | sale_item_id | retailone_v2.retail.sale_items |
+| payments | payment_id | retailone_v2.retail.payments |
+| returns | return_id | retailone_v2.retail.returns |
+| return_items | return_item_id | retailone_v2.retail.return_items |
+| refunds | refund_id | retailone_v2.retail.refunds |
+| inventory_movements | movement_id | retailone_v2.retail.inventory_movements |
 
 Chaves UUID imutáveis. Tópicos internos Connect e eventual tópico de metadados transacionais não integram a contagem de dez tópicos de dados. Proibir TRUNCATE operacional; caso recebido, interromper processamento e investigar, sem tratar como delete individual.
 
@@ -117,7 +117,7 @@ Exemplo de payload normalizado para fins didáticos (não envelope Kafka Connect
     "is_active": true
   },
   "source": {"db": "retail_oltp", "schema": "retail", "table": "products", "lsn": 123456},
-  "topic": "retailone.retail.products",
+  "topic": "retailone_v2.retail.products",
   "partition": 0,
   "offset": 42
 }
@@ -252,3 +252,31 @@ Gate: CD-001–008 e ADRs aprovados em 24/11/2026; fixar versões ARM64 e homolo
 Versão documental 0.2.0. Aprovações sem ressalvas: BD-001–020, DM-001, LD-001–006, PD-001–008, CD-001–008 e ADR-001–003 (46 decisões). O Documento Mestre v1.0 permanece histórico; a baseline vigente inclui dez tabelas. As propostas históricas de etapas anteriores são subordinadas às decisões aprovadas. Implementação e testes funcionais não iniciados. A Fase 1 somente encerra após validação local e segundo commit.
 
 Referências vigentes: project-charter.md v1.0.0; requirements.md v0.3.0; architecture.md v0.2.0; data-model.md v0.4.0; cdc-contract.md v0.2.0; ADR-001–003 v0.2.0.
+
+## Source generation transition — 2026-11-27
+
+Following PostgreSQL disaster recovery, the active CDC
+source generation changed from retailone to retailone_v2.
+
+Active configuration:
+
+- Connector: retailone-postgres-v2
+- Topic prefix: retailone_v2
+- Commercial topics: retailone_v2.retail.<table>
+- Transaction topic: retailone_v2.transaction
+- Replication slot: retailone_cdc_v2
+- Publication: retail_cdc
+
+Earlier references to the retailone topic prefix describe
+the historical source generation.
+
+Historical and active CDC generations must not be merged
+without explicit source-generation reconciliation.
+
+LSNs from different PostgreSQL clusters are not comparable.
+
+The Bronze implementation must preserve source generation
+and Kafka transport identity.
+
+Historical CDC archives must remain available independently
+of Kafka retention.

@@ -1766,13 +1766,14 @@ O RetailOne integra um portfólio pessoal de projetos práticos voltados à apli
 
 ## 20. Licença
 
-MIT License
+Este projeto está disponibilizado sob a **MIT License**.
 
-Copyright © 2026 Rodrigo de Souza Silva.
+Copyright © 2026 Rodrigo de Souza.
 
-Os termos de licenciamento serão definidos em arquivo `LICENSE` específico do repositório.
+A licença permite uso, cópia, modificação e distribuição do software, observadas as condições estabelecidas no arquivo de licenciamento.
 
-A disponibilização do código não implica, por si só, autorização irrestrita de uso, modificação ou redistribuição.
+Consulte o arquivo [LICENSE](LICENSE) para conhecer os termos completos.
+
 
 ---
 

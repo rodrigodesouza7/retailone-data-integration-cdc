@@ -10,7 +10,11 @@ sys.path.insert(
 )
 
 from retail_data.common.database import connect
-from retail_data.bronze.store import persist
+from retail_data.bronze.store import persist as persist_batch
+
+
+def persist(db, stream, topic, start, messages):
+    return persist_batch(db, stream, topic, start, messages, source=stream)
 
 pytestmark = pytest.mark.skipif(
     os.getenv("RETAIL_BRONZE_INTEGRATION") != "1",

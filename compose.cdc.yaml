@@ -11,7 +11,7 @@ services:
       - retail_network
 
     environment:
-      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      CLUSTER_ID: "${RETAIL_KAFKA_CLUSTER_ID:-MkU3OEVBNTcwNTJENDM2Qk}"
 
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller

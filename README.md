@@ -19,7 +19,7 @@ Python, PostgreSQL (separate OLTP and analytics clusters), Kafka KRaft, Debezium
 
 ## Local operation
 
-Use Python 3.14, Docker Compose and the pinned requirements. Create a local `.env` from `.env.example` with unique credentials. Never commit it. See [architecture](docs/architecture.md), [database setup](docs/database-connectivity.md), [security](docs/postgresql-security.md), [migration strategy](docs/migration-strategy.md) and [CDC contract](docs/cdc-contract.md) before provisioning. The active recovered environment uses generation v2; cluster identifiers and stream identity are environment-specific. Fresh installation requires explicit generation configuration and has not been independently validated by this release candidate.
+Use Python 3.14, Docker Compose and the pinned requirements. Create a local `.env` from `.env.example` with unique credentials. Never commit it. See [architecture](docs/architecture.md), [database setup](docs/database-connectivity.md), [security](docs/postgresql-security.md), [migration strategy](docs/migration-strategy.md) and [CDC contract](docs/cdc-contract.md) before provisioning. The active recovered environment uses generation v2; cluster identifiers and stream identity are environment-specific. Deployment identity is configured in an ignored `.env.identity` file. See [installation and release runbook](docs/release-runbook.md). Fresh installation has not been independently validated.
 
 For the existing provisioned environment, pause commercial writes and run:
 
@@ -32,7 +32,7 @@ This runs the local regression, CDC catch-up, Silver build, dbt build and read-o
 
 ## Evidence
 
-The phase 7 baseline passed 50 pytest and 26 dbt tests, twice built 14 Gold tables and reconciled 184 commercial rows. See [Gold acceptance](docs/phase7-validation.md) and [recovery report](docs/disaster-recovery.md). Phase 8 acceptance requires new execution evidence. GitHub Actions runs unit checks only; local integration is explicit.
+The phase 7 baseline passed 50 pytest and 26 dbt tests, twice built 14 Gold tables and reconciled 184 commercial rows. See [Gold acceptance](docs/phase7-validation.md) and [recovery report](docs/disaster-recovery.md). On 2026-11-27, phase 8 passed 51 pytest and 26 dbt tests locally. On 2026-11-28, restart audit confirmed 244 Bronze events, 11 checkpoints, zero ingestion errors, 184 Silver rows, 14 readable Gold tables and six reconciled metrics. GitHub Actions Unit checks #1 succeeded for commit `35aa511` in 34 seconds. These are historical results, not validation of subsequent changes. GitHub Actions runs unit checks only; local integration is explicit.
 
 ## Limitations
 

@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 from retail_data.bronze.records import PREFIX,epoch
 from retail_data.bronze.store import persist
+from retail_data.common.identity import deployment
 from retail_data.cdc.events import KEYS
 from retail_data.common.config import load_settings
 
@@ -11,10 +12,13 @@ def main():
     from confluent_kafka import Consumer,TopicPartition
     import psycopg
     p=argparse.ArgumentParser(); p.add_argument('--bootstrap',action='store_true'); args=p.parse_args()
+    source, expected_kafka = deployment()
     c=Consumer({'bootstrap.servers':'localhost:9092','broker.address.family':'v4','group.id':'retailone-bronze-v1','enable.auto.commit':False,'enable.auto.offset.store':False,'auto.offset.reset':'error'})
     s=load_settings('analytics','ingest')
     try:
-        md=c.list_topics(timeout=15); stream=epoch(md.cluster_id)
+        md=c.list_topics(timeout=15)
+        if md.cluster_id != expected_kafka: raise RuntimeError("Kafka identity changed")
+        stream=epoch(md.cluster_id)
         topics=[PREFIX+'.retail.'+t for t in KEYS]+[PREFIX+'.transaction']
         with psycopg.connect(host=s.host,port=s.port,dbname=s.dbname,user=s.user,password=s.password,autocommit=True,connect_timeout=5) as db:
             if not db.execute('SELECT pg_try_advisory_lock(723891,5)').fetchone()[0]: raise RuntimeError('Another Bronze ingestion is active')
@@ -40,7 +44,7 @@ def main():
                         batch.append(msg)
                         if msg.offset()==high-1: break
                     if not batch: raise RuntimeError('Unable to reach bounded offset; inspect retention/gaps')
-                    start,blocked=persist(db,stream,topic,start,batch)
+                    start,blocked=persist(db,stream,topic,start,batch,source=source)
                     if blocked: raise RuntimeError('Invalid event persisted; checkpoint blocked')
                     result=c.commit(offsets=[TopicPartition(topic,0,start)],asynchronous=False)
                     if not result or any(x.error for x in result): raise RuntimeError('Kafka commit failed')

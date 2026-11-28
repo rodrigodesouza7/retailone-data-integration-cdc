@@ -6,7 +6,6 @@ from uuid import UUID, uuid5, NAMESPACE_URL
 from retail_data.cdc.events import validate, envelope
 
 PREFIX = 'retailone_v2'
-SOURCE = uuid5(NAMESPACE_URL, 'retailone:postgres:7712956258266644518')
 def epoch(cluster):
     if not cluster:
         raise ValueError('Missing Kafka cluster identity')

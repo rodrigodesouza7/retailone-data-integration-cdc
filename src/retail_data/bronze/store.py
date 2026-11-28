@@ -1,6 +1,6 @@
-from .records import SOURCE, record
+from .records import record
 
-def persist(conn, stream, topic, start, messages):
+def persist(conn, stream, topic, start, messages, *, source):
     from psycopg.types.json import Jsonb
     next_offset = start
     blocked = False
@@ -14,9 +14,9 @@ def persist(conn, stream, topic, start, messages):
                 raise RuntimeError('Unexpected delivery order')
             key,value,headers,stamp,kind,digest,schema,status,error = record(msg)
             identity=(stream,topic,0,msg.offset())
-            conn.execute('''INSERT INTO bronze.events (stream_epoch,topic,partition_id,kafka_offset,source_epoch,key_bytes,value_bytes,headers,kafka_timestamp,timestamp_type,payload_hash,schema_hash,parse_status,error_code) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING''',identity+(SOURCE,key,value,Jsonb(headers),stamp,kind,digest,schema,status,error))
+            conn.execute('''INSERT INTO bronze.events (stream_epoch,topic,partition_id,kafka_offset,source_epoch,key_bytes,value_bytes,headers,kafka_timestamp,timestamp_type,payload_hash,schema_hash,parse_status,error_code) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING''',identity+(source,key,value,Jsonb(headers),stamp,kind,digest,schema,status,error))
             old=conn.execute('SELECT source_epoch,key_bytes,value_bytes,headers,kafka_timestamp,timestamp_type,payload_hash,parse_status FROM bronze.events WHERE stream_epoch=%s AND topic=%s AND partition_id=%s AND kafka_offset=%s',identity).fetchone()
-            if old[:7] != (SOURCE,key,value,headers,stamp,kind,digest):
+            if old[:7] != (source,key,value,headers,stamp,kind,digest):
                 raise RuntimeError('Transport identity collision')
             if status=='invalid' or old[7]=='invalid':
                 conn.execute('INSERT INTO bronze.errors (stream_epoch,topic,partition_id,kafka_offset,error_code) VALUES (%s,%s,%s,%s,%s)',identity+('INVALID_ENVELOPE',))

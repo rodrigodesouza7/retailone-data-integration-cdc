@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from retail_data.common.database import connect
 from retail_data.bronze.records import epoch
+from retail_data.common.identity import deployment
 from retail_data.silver.model import COLUMNS
 from reconcile_gold import reconcile
 
@@ -19,13 +20,15 @@ def require(condition, message):
 
 def main():
     from psycopg import sql
-    stream = epoch('MkU3OEVBNTcwNTJENDM2Qk')
+    source, kafka = deployment()
+    stream = epoch(kafka)
     with connect('analytics','admin') as db:
         db.rollback()
         db.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
         counts = dict(db.execute('SELECT parse_status,count(*) FROM bronze.events WHERE stream_epoch=%s GROUP BY parse_status',(stream,)).fetchall())
         errors = db.execute('SELECT count(*) FROM bronze.errors WHERE stream_epoch=%s',(stream,)).fetchone()[0]
         require(not errors and not counts.get('invalid'), 'Bronze errors present')
+        require(db.execute('SELECT count(*) FROM bronze.events WHERE stream_epoch=%s AND source_epoch<>%s',(stream,source)).fetchone()[0]==0,'Unexpected source identity')
         checkpoints = db.execute('SELECT count(*) FROM bronze.checkpoints WHERE stream_epoch=%s',(stream,)).fetchone()[0]
         require(checkpoints == 11,'Checkpoint count mismatch')
         rows = {t: db.execute(sql.SQL('SELECT count(*) FROM {}').format(sql.Identifier('silver',t))).fetchone()[0] for t in COLUMNS}

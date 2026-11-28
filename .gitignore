@@ -39,3 +39,5 @@ profiles.yml
 # Temporary files
 *.tmp
 *.log
+
+!.env.identity.example

@@ -46,3 +46,28 @@ profiles.yml
 .venv-airflow/
 .venv-dashboard/
 .retailone-runtime/
+
+# Additional local Python environments
+.venv-*/
+
+# Streamlit private configuration
+.streamlit/secrets.toml
+
+# Local databases and metadata
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+
+# Local backups and recovery artifacts
+backups/
+*.dump
+*.backup
+retailone-backup-*/
+retailone-postgres-backup-*/
+retailone-cdc-recovery.zip
+
+# Additional Python tooling
+.coverage.*
+.ipynb_checkpoints/

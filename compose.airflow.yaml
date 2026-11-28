@@ -1,0 +1,31 @@
+services:
+  airflow:
+    build:
+      context: ./infrastructure/airflow
+      args:
+        RETAIL_UID: "${RETAIL_AIRFLOW_UID}"
+        RETAIL_GID: "${RETAIL_AIRFLOW_GID}" 
+    user: "${RETAIL_AIRFLOW_UID:?Use scripts/start_airflow_docker.sh}:${RETAIL_AIRFLOW_GID:?Use scripts/start_airflow_docker.sh}"
+    ports:
+      - "127.0.0.1:8081:8080"
+    environment:
+      HOME: /workspace/.retailone-runtime/airflow-docker
+      AIRFLOW_HOME: /workspace/.retailone-runtime/airflow-docker
+      AIRFLOW__CORE__DAGS_FOLDER: /workspace/orchestration/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__PARALLELISM: "1"
+      AIRFLOW__WEBSERVER__WORKERS: "1"
+      AIRFLOW__WEBSERVER__WEB_SERVER_HOST: 0.0.0.0
+      AIRFLOW__WEBSERVER__WEB_SERVER_PORT: "8080"
+      RETAIL_PIPELINE_PYTHON: /opt/pipeline-venv/bin/python
+    volumes:
+      - .:/workspace
+    networks:
+      - existing_retail
+    mem_limit: 1536m
+    restart: "no"
+networks:
+  existing_retail:
+    external: true
+    name: "${RETAIL_AIRFLOW_NETWORK:?Use scripts/start_airflow_docker.sh}"

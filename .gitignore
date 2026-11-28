@@ -41,3 +41,8 @@ profiles.yml
 *.log
 
 !.env.identity.example
+
+# Local analytics and orchestration
+.venv-airflow/
+.venv-dashboard/
+.retailone-runtime/

@@ -1757,16 +1757,6 @@ Essas possibilidades não integram a release v2.0.0.
 
 Profissional de Tecnologia da Informação, com formação em Sistemas de Informação e pós-graduação em Data Science, Machine Learning e Inteligência Artificial.
 
-Interesses e áreas de desenvolvimento profissional:
-
-- Engenharia de Dados.
-- Arquitetura de Dados.
-- Analytics Engineering.
-- Business Intelligence.
-- Ciência de Dados.
-- Machine Learning.
-- Inteligência Artificial.
-
 O RetailOne integra um portfólio pessoal de projetos práticos voltados à aplicação de conceitos de Engenharia de Dados, integração de sistemas, arquitetura analítica e confiabilidade de pipelines.
 
 - GitHub: [rodrigodesouza7](https://github.com/rodrigodesouza7)

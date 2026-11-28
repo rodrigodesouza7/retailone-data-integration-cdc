@@ -59,4 +59,9 @@ models:
     - not_null
     name: movement_id
   name: fct_inventory_movements
+
+- name: dim_history
+  columns:
+  - name: version_id
+    data_tests: [unique, not_null]
 version: 2

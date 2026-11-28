@@ -13,6 +13,7 @@ def main():
     dbt=Path(sys.executable).parent/'dbt'
     if not dbt.is_file(): raise RuntimeError('dbt not installed in active environment')
     subprocess.run([sys.executable,str(ROOT/'scripts/build_silver.py'),'--replay'],check=True)
+    subprocess.run([sys.executable,str(ROOT/'scripts/build_history.py')],check=True)
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copyfile(ROOT/'dbt/config/profiles.yml.example',Path(tmp)/'profiles.yml')
         subprocess.run([str(dbt),'build','--project-dir',str(ROOT/'dbt'),'--profiles-dir',tmp],env=env,check=True)

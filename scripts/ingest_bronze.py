@@ -11,7 +11,7 @@ from retail_data.common.config import load_settings
 def main():
     from confluent_kafka import Consumer,TopicPartition
     import psycopg
-    p=argparse.ArgumentParser(); p.add_argument('--bootstrap',action='store_true'); args=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--bootstrap',action='store_true'); p.add_argument('--simulate-commit-failure',action='store_true'); args=p.parse_args()
     source, expected_kafka = deployment()
     c=Consumer({'bootstrap.servers':'localhost:9092','broker.address.family':'v4','group.id':'retailone-bronze-v1','enable.auto.commit':False,'enable.auto.offset.store':False,'auto.offset.reset':'error'})
     s=load_settings('analytics','ingest')
@@ -46,6 +46,7 @@ def main():
                     if not batch: raise RuntimeError('Unable to reach bounded offset; inspect retention/gaps')
                     start,blocked=persist(db,stream,topic,start,batch,source=source)
                     if blocked: raise RuntimeError('Invalid event persisted; checkpoint blocked')
+                    if args.simulate_commit_failure: raise RuntimeError('Injected failure after durable DB checkpoint, before Kafka commit')
                     result=c.commit(offsets=[TopicPartition(topic,0,start)],asynchronous=False)
                     if not result or any(x.error for x in result): raise RuntimeError('Kafka commit failed')
                 # Repair a lagging Kafka commit even if no new data arrived.

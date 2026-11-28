@@ -12,7 +12,7 @@ from reconcile_gold import reconcile
 GOLD = {'dim_customers','dim_products','dim_stores','dim_date','fct_sales',
         'fct_sale_items','fct_payments','fct_refunds','fct_return_items',
         'fct_inventory_movements','mart_sales_daily','mart_product_sales',
-        'mart_payment_methods','mart_inventory'}
+        'mart_payment_methods','mart_inventory','dim_history'}
 
 def require(condition, message):
     if not condition:

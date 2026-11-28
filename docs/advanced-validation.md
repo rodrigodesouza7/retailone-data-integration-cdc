@@ -1,0 +1,9 @@
+# Advanced integration candidate
+
+Apply analytics migration 003 only, using the verified analytics system identifier. Existing migrations are unchanged. Pause source writes and Airflow triggers during migration and demonstration. The demonstration appends 60 synthetic sales once; it does not reset existing data. A failure after append must be investigated rather than repeating the generator.
+
+Dimension history is reconstructed from retained CDC records, using source timestamps (connector timestamp fallback for snapshots). It records observed state, not retroactive business-effective history. Fact sale items link to versions covering the sale creation timestamp when known; pre-observation facts have NULL version keys, including backdated synthetic sales. No history is invented. Same-millisecond changes may yield zero-length versions. Current dimension tables and commercial measures remain unchanged. Gold builds are not atomic across models. Optional additive fields are accepted but not projected; required additions, removed approved fields and incompatible approved types fail closed. Live DDL evolution is not demonstrated.
+
+Observation collects offset distance (not exact record count), retention bounds, WAL slot retained bytes, and p50/p95 Kafka timestamp to Bronze persistence delay (not end-to-end latency). Run history is local JSONL, not a durable monitoring service. The recovery demonstration injects an exception after a committed Bronze batch and before Kafka commit, then verifies checkpoint repair and commercial reconciliation. It is not a process-kill or disaster restore test. Manual bounded Airflow execution remains the supported mode. Dashboard is unchanged.
+
+Run unit tests, apply migration, run the demonstration once, then trigger the existing DAG. Confirm dbt and final audit success. Independently validate backup restoration and fresh deployment before claiming full completion.

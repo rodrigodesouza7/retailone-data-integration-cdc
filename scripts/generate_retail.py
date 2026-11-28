@@ -14,12 +14,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from retail_data.common.database import connect
 
 
-def generate(sales: int, seed: int):
+def generate(sales: int, seed: int, days: int = 1):
     rng = random.Random(seed)
     fake = Faker('pt_BR')
     fake.seed_instance(seed)
     batch = uuid4().hex[:16]
-    t = datetime.now(timezone.utc) - timedelta(days=1)
+    t = datetime.now(timezone.utc) - timedelta(days=days)
     counts = dict(completed=0, canceled=0, returned=0, partial_returns=0)
     with connect('oltp', 'app') as conn:
         def call(name, *args):
@@ -40,7 +40,7 @@ def generate(sales: int, seed: int):
         for i, customer in enumerate(customers):
             call('create_customer', customer, f'{batch}-{i}')
         for i in range(sales):
-            at = t + timedelta(seconds=10 * (i + 1))
+            at = t + timedelta(days=i * days // sales, seconds=10 * (i + 1))
             store = rng.choice(stores)
             product, price = rng.choice(products)
             sale, item, payment = uuid4(), uuid4(), uuid4()
@@ -72,7 +72,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sales', type=int, default=30)
     parser.add_argument('--seed', type=int, default=42)
+    parser.add_argument('--days', type=int, default=1)
     args = parser.parse_args()
+    if not 1 <= args.days <= 365:
+        parser.error('--days must be between 1 and 365')
     if not 1 <= args.sales <= 1000:
         parser.error('--sales must be between 1 and 1000')
-    generate(args.sales, args.seed)
+    generate(args.sales, args.seed, args.days)

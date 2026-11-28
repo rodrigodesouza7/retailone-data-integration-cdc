@@ -38,7 +38,7 @@ def decode(field, value, typ, nullable):
     return value
 
 
-def reduce_events(topic, records):
+def reduce_events(topic, records, on_change=None):
     """Rebuild one topic from offset zero; retain deletes and reject ambiguity."""
     table=topic.rsplit('.',1)[1]; state={}; versions={}; seen={}
     for offset,key,value in records:
@@ -52,7 +52,9 @@ def reduce_events(topic, records):
         if op!='d':
             fields=next(f['fields'] for f in envelope(value)[0]['fields'] if f['field']=='after')
             fields={f['field']:f for f in fields}; image=p['after']
-            require(set(fields)==set(image)=={c[0] for c in COLUMNS[table]},'Schema drift')
+            required={c[0] for c in COLUMNS[table]}
+            require(set(fields)==set(image) and required<=set(fields),'Schema drift')
+            require(all(fields[n].get('optional') is True for n in set(fields)-required),'Required new field')
             row=tuple(decode(fields[n],image[n],t,z) for n,t,z in COLUMNS[table])
         if op=='r':
             semantic=('snapshot',identity,lsn)
@@ -73,6 +75,8 @@ def reduce_events(topic, records):
         require(op!='r' or previous is None,'Unexpected snapshot')
         require(op not in ('u','d') or identity in state,'Missing prior row')
         require(op!='c' or identity not in state,'Duplicate create')
+        if on_change is not None and (op=='d' or state.get(identity)!=row):
+            on_change(identity, op, row, offset, p)
         if op=='d': state.pop(identity)
         else: state[identity]=row
         versions[identity]=(position,offset,op=='d')

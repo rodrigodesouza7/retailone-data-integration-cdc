@@ -12,4 +12,6 @@ sources:
   - name: return_items
   - name: refunds
   - name: inventory_movements
+  - name: dimension_history
+  - name: lineage
 version: 2

@@ -1766,6 +1766,8 @@ O RetailOne integra um portfólio pessoal de projetos práticos voltados à apli
 
 ## 20. Licença
 
+MIT License
+
 Copyright © 2026 Rodrigo de Souza Silva.
 
 Os termos de licenciamento serão definidos em arquivo `LICENSE` específico do repositório.
